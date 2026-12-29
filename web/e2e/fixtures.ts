@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 export const plane = (icao: string, distance_km: number, callsign: string | null, extra: Record<string, unknown> = {}) => ({
   icao, callsign, lat: 40.45, lon: -3.68, registration: "EC-ABC", model: "A320", model_name: "AIRBUS A-320", distance_km, bearing_deg: 45, track_deg: 270,
-  altitude_ft: 12000, speed_kmh: 556, vertical: "descending", position_time: new Date().toISOString(), ...extra,
+  altitude_ft: 12000, speed_kmh: 556, vertical: "descending", vertical_fpm: -900, position_time: new Date().toISOString(), ...extra,
 });
 export const TVF = plane("39e68a", 4.2, "TVF89AY", {
   registration: "F-HTVQ", model: "B738", model_name: "BOEING 737-800",

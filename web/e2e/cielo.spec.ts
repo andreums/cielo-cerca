@@ -9,6 +9,8 @@ test("configuración, panel, cambio de radio y reapertura", async ({ page }) => 
   await expect(hero(page)).toContainText("3.660 m");
   await expect(hero(page)).toContainText("556 km/h");
   await expect(hero(page)).toContainText("En descenso");
+  await expect(hero(page)).toContainText("−4,6 m/s");
+  await expect(hero(page).locator(".trend.descending svg")).toBeVisible();
   await expect(hero(page)).toContainText("al noreste");
   await expect(hero(page)).toContainText("Rumbo 270° O");
   await expect(rows(page)).toHaveCount(3);
@@ -38,6 +40,7 @@ test("el ejemplo de Transavia: aerolínea, modelo comercial, ruta y unidades", a
   await expect(hero(page)).toContainText("2,3 NM");
   await expect(hero(page)).toContainText("12.000 ft");
   await expect(hero(page)).toContainText("300 kt");
+  await expect(hero(page)).toContainText("−900 ft/min");
 });
 
 test("sin modelo, sin ruta, sin indicativo y nombre largo", async ({ page }) => {
@@ -185,7 +188,7 @@ test("contraste de los tokens en los cinco temas", async ({ page }) => {
       const pairs: [string, string, number][] = [["on-accent", "accent", 4.5]];
       for (const back of ["bg", "surface"]) {
         for (const front of ["text", "muted", "accent", "alert"]) pairs.push([front, back, 4.5]);
-        pairs.push(["border", back, 3]);
+        pairs.push(["border", back, 3], ["up", back, 3], ["down", back, 3]);
       }
       return pairs.filter(([f, b, min]) => ratio(token(f), token(b)) < min).map(([f, b]) => `${theme}: ${f}/${b} ${ratio(token(f), token(b)).toFixed(2)}`);
     });
@@ -236,6 +239,69 @@ test("mapa: sitúa los aviones, abre el detalle y recuerda la capa", async ({ pa
   expect(state.tiles.every((u) => u.includes("pnoa-ma"))).toBe(true);
   await page.getByRole("button", { name: "Ver panel" }).click();
   await expect(hero(page)).toContainText("IBE123");
+});
+
+test("radar: sitúa por distancia y dirección, abre el detalle y no sale fuera", async ({ page }) => {
+  await page.clock.install();
+  const state = await api(page);
+  state.aircraft = [plane("a1", 4.63, "IBE123", { bearing_deg: 45 }), plane("a2", 9.26, "RYR45", { bearing_deg: 180 })];
+  await inicio(page);
+  await page.getByRole("button", { name: "Ver radar" }).click();
+  const blips = page.locator(".radar .blip");
+  await expect(blips).toHaveCount(2);
+  const center = (await page.locator(".radar .me").boundingBox())!, ne = (await blips.nth(0).locator(".hit").boundingBox())!,
+    south = (await blips.nth(1).locator(".hit").boundingBox())!;
+  const cx = center.x + center.width / 2, cy = center.y + center.height / 2;
+  expect(ne.x + ne.width / 2).toBeGreaterThan(cx + 10);
+  expect(ne.y + ne.height / 2).toBeLessThan(cy - 10);
+  expect(Math.abs(south.x + south.width / 2 - cx)).toBeLessThan(2);
+  expect(south.y + south.height / 2 - cy).toBeGreaterThan(40); // 9,26 km de 18,52: a media distancia
+  await expect(page.locator(".radar .blip.featured")).toHaveAttribute("aria-label", /IBE123 · 4,6 km · al noreste/);
+  await blips.nth(1).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Vuelo RYR45" })).toBeVisible();
+  await close(page);
+  state.aircraft = [plane("a1", 2, "IBE123", { bearing_deg: 270 })];
+  await page.clock.runFor(16_000);
+  await expect(blips).toHaveCount(1);
+  expect(state.tiles).toEqual([]);
+  await page.getByRole("button", { name: "Ver panel" }).click();
+  await expect(hero(page)).toContainText("IBE123");
+});
+
+test.describe("animaciones", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+  test("el barrido gira, y se detiene con la reducción de movimiento", async ({ page }) => {
+    await api(page);
+    await page.addInitScript(() => sessionStorage.setItem("cielo:splash", "1"));
+    await inicio(page);
+    await page.getByRole("button", { name: "Ver radar" }).click();
+    const sweep = page.locator(".radar .sweep");
+    await expect(sweep).toHaveCSS("animation-name", "sweep");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(sweep).toHaveCSS("animation-name", "none");
+    await expect(page.locator(".radar .blip").first()).toHaveCSS("transition-duration", "0s");
+  });
+
+  test("al actualizar no se recrean los aviones y el eco sigue al barrido", async ({ page }) => {
+    await page.clock.install();
+    const state = await api(page);
+    state.aircraft = [plane("a1", 4, "UNO1", { bearing_deg: 10, track_deg: 359 }), plane("a2", 8, "DOS2", { bearing_deg: 200 })];
+    await page.addInitScript(() => sessionStorage.setItem("cielo:splash", "1"));
+    await inicio(page);
+    await page.getByRole("button", { name: "Ver radar" }).click();
+    const blips = page.locator(".radar .blip");
+    await expect(blips).toHaveCount(2);
+    await blips.evaluateAll((nodes) => nodes.forEach((n) => { (n as unknown as { mark: string }).mark = n.getAttribute("aria-label")!.match(/UNO1|DOS2/)![0]; }));
+    state.aircraft = [plane("a2", 2, "DOS2", { bearing_deg: 200 }), plane("a1", 6, "UNO1", { bearing_deg: 10, track_deg: 1 }), plane("a3", 9, "TRES", { bearing_deg: 90 })];
+    await page.clock.runFor(16_000);
+    await expect(blips).toHaveCount(3);
+    const marks = await blips.evaluateAll((nodes) => nodes.map((n) => (n as unknown as { mark?: string }).mark ?? "nuevo"));
+    expect(marks).toEqual(["UNO1", "DOS2", "nuevo"]);
+    const starts = await page.locator(".radar").evaluate((el) => el.getAnimations({ subtree: true })
+      .filter((a) => ["sweep", "echo"].includes((a as CSSAnimation).animationName)).map((a) => a.startTime));
+    expect(starts).toEqual([0, 0, 0, 0]);
+  });
 });
 
 test("modos y opciones de lista", async ({ page }) => {

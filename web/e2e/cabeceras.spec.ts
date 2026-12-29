@@ -25,6 +25,8 @@ test("la política de contenido no bloquea nada de la aplicación", async ({ pag
   await close(page);
   await page.getByRole("button", { name: "Pantalla completa" }).click();
   await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Ver radar" }).click();
+  await expect(page.locator(".radar .blip").first()).toBeVisible();
   await page.getByRole("button", { name: "Ver mapa" }).click();
   await expect(page.locator(".plane-marker").first()).toBeVisible();
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });

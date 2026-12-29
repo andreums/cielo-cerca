@@ -63,6 +63,10 @@ export default function MapView({ config, planes, featured, prefs, onLayer, onSe
   useEffect(() => {
     const view = map.current!;
     const seen = new Set<string>();
+    const container = node.current!;
+    container.classList.add("moving");
+    const settle = window.setTimeout(() => container.classList.remove("moving"), 1300);
+    view.once("zoomstart", () => container.classList.remove("moving"));
     for (const plane of planes) {
       seen.add(plane.icao);
       let marker = markers.current.get(plane.icao);
@@ -90,6 +94,7 @@ export default function MapView({ config, planes, featured, prefs, onLayer, onSe
     for (const [icao, marker] of markers.current) {
       if (!seen.has(icao)) { marker.remove(); markers.current.delete(icao); }
     }
+    return () => window.clearTimeout(settle);
   }, [planes, featured?.icao, prefs, config.lat, config.lon, config.radius]);
 
   return <div ref={node} className="map" role="region" aria-label="Mapa de aviones cercanos" />;

@@ -47,10 +47,13 @@ def _is_fixed(raw: dict) -> bool:
     )
 
 
-def _vertical(raw: dict) -> str | None:
+def _rate(raw: dict) -> float | None:
+    """Velocidad vertical en ft/min: barométrica y, si falta, geométrica."""
     rate = _number(raw.get("baro_rate"))
-    if rate is None:
-        rate = _number(raw.get("geom_rate"))
+    return _number(raw.get("geom_rate")) if rate is None else rate
+
+
+def _vertical(rate: float | None) -> str | None:
     if rate is None:
         return None
     return "climbing" if rate > LEVEL_FPM else "descending" if rate < -LEVEL_FPM else "level"
@@ -77,6 +80,7 @@ def parse(payload: dict, fetched_at: float) -> tuple[float, list[Contact]]:
         speed = _number(raw.get("gs"))
         altitude = _number(raw.get("alt_baro"))
         track = _number(raw.get("track"))
+        rate = _rate(raw)
         position_time = datetime.fromtimestamp(captured - seen, timezone.utc)
         contacts.append(Contact(
             data={
@@ -91,7 +95,8 @@ def parse(payload: dict, fetched_at: float) -> tuple[float, list[Contact]]:
                 "lon": lon,
                 "altitude_ft": None if altitude is None else round(altitude),
                 "speed_kmh": None if speed is None else round(speed * KNOT_KMH),
-                "vertical": _vertical(raw),
+                "vertical": _vertical(rate),
+                "vertical_fpm": None if rate is None else round(rate),
                 "position_time": position_time.isoformat().replace("+00:00", "Z"),
             },
             age_at_fetch_s=seen + delay,

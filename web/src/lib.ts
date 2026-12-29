@@ -23,6 +23,7 @@ export interface Aircraft {
   altitude_ft: number | null;
   speed_kmh: number | null;
   vertical: "climbing" | "descending" | "level" | null;
+  vertical_fpm?: number | null;
   position_time: string;
   route?: { origin: Airport; destination: Airport } | null;
 }

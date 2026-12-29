@@ -16,6 +16,15 @@ export const altitude = (ft: number | null, units: Units): Value =>
 export const speed = (kmh: number | null, units: Units): Value =>
   kmh === null ? none : units === "metric" ? { value: number(kmh), unit: "km/h" } : { value: number(kmh / 1.852), unit: "kt" };
 
+/** Con signo: positivo al subir. */
+export const climbRate = (fpm: number | null | undefined, units: Units): Value | null => {
+  if (fpm == null) return null;
+  const value = units === "metric" ? fpm * 0.00508 : fpm;
+  const text = number(Math.abs(value), units === "metric" ? 1 : 0);
+  const sign = /[1-9]/.test(text) ? (value > 0 ? "+" : "−") : "";
+  return { value: sign + text, unit: units === "metric" ? "m/s" : "ft/min" };
+};
+
 const SIDES = ["al norte", "al noreste", "al este", "al sureste", "al sur", "al suroeste", "al oeste", "al noroeste"];
 const POINTS = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
 const sector = (deg: number) => Math.round(deg / 45) % 8;

@@ -55,6 +55,7 @@ class Aircraft(BaseModel):
     altitude_ft: int | None
     speed_kmh: int | None
     vertical: Literal["climbing", "descending", "level"] | None
+    vertical_fpm: int | None = None
     position_time: str
     route: Route | None = None
 

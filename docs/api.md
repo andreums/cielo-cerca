@@ -21,7 +21,7 @@ Ejemplo: `/api/aircraft/nearby?lat=40.42&lon=-3.70&radius_nm=10`
       "icao": "000001", "callsign": "TST101", "registration": "XX-AAA",
       "model": "B738", "model_name": "BOEING 737-800", "category": "A3", "airline": null,
       "distance_km": 4.1, "bearing_deg": 57, "track_deg": 110,
-      "altitude_ft": 12000, "speed_kmh": 556, "vertical": "descending",
+      "altitude_ft": 12000, "speed_kmh": 556, "vertical": "descending", "vertical_fpm": -900,
       "position_time": "2027-01-15T07:59:59Z",
       "route": null
     }
@@ -30,6 +30,7 @@ Ejemplo: `/api/aircraft/nearby?lat=40.42&lon=-3.70&radius_nm=10`
 ```
 
 - `bearing_deg` es dónde está el avión visto desde el punto consultado; `track_deg`, hacia dónde vuela.
+- `vertical_fpm` es la velocidad vertical en pies por minuto, positiva al subir, o `null`.
 - `vertical` es `climbing`, `descending`, `level` o `null`.
 - `route`, si existe, es `{ "origin": { "code", "city" }, "destination": { "code", "city" } }`.
 - Si la fuente falla responde `502` con `{ "error": "provider_unavailable" }`.

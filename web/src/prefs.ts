@@ -5,7 +5,7 @@ export const THEMES = [
   ["auto", "Según el sistema"], ["midnight", "Midnight"], ["daylight", "Daylight"],
   ["green", "Aviation Green"], ["amber", "Amber Night"], ["airport", "Airport"],
 ] as const;
-export const MODES = [["classic", "Classic"], ["compact", "Compact"], ["gallery", "Gallery"], ["map", "Mapa"]] as const;
+export const MODES = [["classic", "Classic"], ["compact", "Compact"], ["gallery", "Gallery"], ["map", "Mapa"], ["radar", "Radar"]] as const;
 export const TEXT_SIZES = [["small", "Pequeño"], ["normal", "Normal"], ["large", "Grande"], ["xlarge", "Muy grande"]] as const;
 
 export interface Prefs {

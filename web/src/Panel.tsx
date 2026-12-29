@@ -4,6 +4,7 @@ import { AircraftHero } from "./components/AircraftHero";
 import { AppHeader } from "./components/AppHeader";
 import { FullscreenPanel } from "./components/FullscreenPanel";
 import { NearbyAircraftList } from "./components/NearbyAircraftList";
+import { Radar } from "./components/Radar";
 import { EmptyState, ErrorState, LoadingState } from "./components/States";
 import { nameOf, titleOf, type Aircraft, type Config } from "./lib";
 import type { Prefs } from "./prefs";
@@ -34,7 +35,7 @@ export function Panel({ config, prefs, onPrefs, onSettings, onLocation, onExitGa
   const fullscreen = useFullscreen();
   const [selected, setSelected] = useState<Aircraft | null>(null);
   const gallery = prefs.mode === "gallery";
-  useWakeLock(gallery || fullscreen.on);
+  useWakeLock(gallery || prefs.mode === "radar" || fullscreen.on);
   const exit = useCallback(() => onExitGallery(), [onExitGallery]);
 
   const planes = capture?.data.aircraft ?? [];
@@ -45,15 +46,15 @@ export function Panel({ config, prefs, onPrefs, onSettings, onLocation, onExitGa
     <FullscreenPanel mode={prefs.mode} onExit={exit}>
       <AppHeader config={config} status={status} updating={updating} capturedAt={capture?.data.captured_at ?? null}
         fullscreen={fullscreen} gallery={gallery} onSettings={onSettings} onExitGallery={onExitGallery}
-        map={prefs.mode === "map"} onMap={() => onPrefs({ mode: prefs.mode === "map" ? "classic" : "map" })} />
+        mode={prefs.mode} onMode={(mode) => onPrefs({ mode })} />
       <p className="sr" role="status">{ANNOUNCE[status]}</p>
 
-      {prefs.mode === "map" ? (
+      {prefs.mode === "map" || prefs.mode === "radar" ? (
         <div className="chart">
-          <Suspense fallback={<p className="caption">Cargando el mapa…</p>}>
+          {prefs.mode === "radar" ? <Radar config={config} planes={planes} featured={featured} prefs={prefs} onSelect={setSelected} /> : <Suspense fallback={<p className="caption">Cargando el mapa…</p>}>
             <MapView config={config} planes={planes} featured={featured} prefs={prefs}
               onLayer={(map) => onPrefs({ map })} onSelect={setSelected} />
-          </Suspense>
+          </Suspense>}
           {featured ? (
             <button className="chart-card" onClick={() => setSelected(featured)} aria-haspopup="dialog">
               <span><strong>{titleOf(featured)}</strong>

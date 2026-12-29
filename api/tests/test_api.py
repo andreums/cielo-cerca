@@ -334,3 +334,10 @@ def test_geocoder_pauses_after_being_blocked():
 
     asyncio.run(run())
     assert len(calls) == 1
+
+
+def test_vertical_speed_with_geometric_fallback(call):
+    records = [plane("aaaaaa", baro_rate=-900), plane("bbbbbb", 0.03, baro_rate=None, geom_rate=1280),
+               plane("cccccc", 0.04, baro_rate=None)]
+    found = eligible(parse({"ac": records, "now": NOW * 1000}, NOW)[1], LAT, LON, 10, 0)
+    assert [a["vertical_fpm"] for a in found] == [-900, 1280, None]
