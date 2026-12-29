@@ -49,6 +49,8 @@ class Aircraft(BaseModel):
     bearing_deg: int
     track_deg: int | None = None
     airline: str | None = None
+    lat: float  # Posición del avión, para el mapa.
+    lon: float
     distance_km: float
     altitude_ft: int | None
     speed_kmh: int | None

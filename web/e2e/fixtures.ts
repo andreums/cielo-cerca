@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 export const plane = (icao: string, distance_km: number, callsign: string | null, extra: Record<string, unknown> = {}) => ({
-  icao, callsign, registration: "EC-ABC", model: "A320", model_name: "AIRBUS A-320", distance_km, bearing_deg: 45, track_deg: 270,
+  icao, callsign, lat: 40.45, lon: -3.68, registration: "EC-ABC", model: "A320", model_name: "AIRBUS A-320", distance_km, bearing_deg: 45, track_deg: 270,
   altitude_ft: 12000, speed_kmh: 556, vertical: "descending", position_time: new Date().toISOString(), ...extra,
 });
 export const TVF = plane("39e68a", 4.2, "TVF89AY", {
@@ -14,7 +14,12 @@ export const TRAFFIC = [plane("a1", 4.2, "IBE123"), plane("a2", 8.1, "RYR45", { 
 /** API simulada: la prueba cambia `aircraft`, `fail` o `age` sobre la marcha. */
 export async function api(page: Page) {
   const state = { aircraft: TRAFFIC as unknown[], fail: false, age: 0, calls: [] as string[],
-    places: [] as string[], placeName: null as string | null };
+    places: [] as string[], tiles: [] as string[], placeName: null as string | null };
+  // Teselas de mentira: ninguna prueba sale a Internet.
+  await page.route(/tile\.openstreetmap\.org|www\.ign\.es/, (route) => {
+    state.tiles.push(route.request().url());
+    return route.fulfill({ contentType: "image/png", body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64") });
+  });
   await page.route("**/api/**", (route) => {
     state.calls.push(new URL(route.request().url()).search);
     if (state.fail) return route.fulfill({ status: 502, json: { error: "provider_unavailable" } });

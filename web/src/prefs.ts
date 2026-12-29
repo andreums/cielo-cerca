@@ -5,7 +5,7 @@ export const THEMES = [
   ["auto", "Según el sistema"], ["midnight", "Midnight"], ["daylight", "Daylight"],
   ["green", "Aviation Green"], ["amber", "Amber Night"], ["airport", "Airport"],
 ] as const;
-export const MODES = [["classic", "Classic"], ["compact", "Compact"], ["gallery", "Gallery"]] as const;
+export const MODES = [["classic", "Classic"], ["compact", "Compact"], ["gallery", "Gallery"], ["map", "Mapa"]] as const;
 export const TEXT_SIZES = [["small", "Pequeño"], ["normal", "Normal"], ["large", "Grande"], ["xlarge", "Muy grande"]] as const;
 
 export interface Prefs {
@@ -13,10 +13,11 @@ export interface Prefs {
   mode: (typeof MODES)[number][0];
   text: (typeof TEXT_SIZES)[number][0];
   units: Units;
+  map: "osm" | "ign" | "pnoa";
   others: boolean;
   routes: boolean;
 }
-const DEFAULTS: Prefs = { theme: "auto", mode: "classic", text: "normal", units: "metric", others: true, routes: true };
+const DEFAULTS: Prefs = { theme: "auto", mode: "classic", text: "normal", units: "metric", map: "osm", others: true, routes: true };
 const KEY = "cielo:prefs";
 
 function load(): Prefs {
@@ -28,6 +29,7 @@ function load(): Prefs {
       mode: known(MODES, stored.mode) ? stored.mode : DEFAULTS.mode,
       text: known(TEXT_SIZES, stored.text) ? stored.text : DEFAULTS.text,
       units: stored.units === "aviation" ? "aviation" : "metric",
+      map: ["ign", "pnoa"].includes(stored.map) ? stored.map : "osm",
       others: stored.others !== false,
       routes: stored.routes !== false,
     };

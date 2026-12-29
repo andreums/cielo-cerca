@@ -26,10 +26,11 @@
 	encode gzip
 	header {
 		# Todo sale del propio sitio: sin scripts, estilos ni conexiones de terceros.
-		Content-Security-Policy "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: https://tile.openstreetmap.org https://www.ign.es; connect-src 'self' https://tile.openstreetmap.org https://www.ign.es; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
-		Referrer-Policy "no-referrer"
+		# Las teselas de OpenStreetMap exigen referente: solo se manda el dominio.
+		Referrer-Policy "strict-origin-when-cross-origin"
 		Permissions-Policy "geolocation=(self), fullscreen=(self), screen-wake-lock=(self), camera=(), microphone=(), payment=(), usb=()"
 		Cross-Origin-Opener-Policy "same-origin"
 		Cross-Origin-Resource-Policy "same-origin"

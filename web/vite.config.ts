@@ -20,13 +20,36 @@ function serviceWorker(): Plugin {
         type: "asset",
         fileName: "sw.js",
         source: `const CACHE = "cielo-${id}";
+// Teselas ya vistas: sobreviven a las versiones y permiten ver la zona sin red. Nunca se descargan por adelantado.
+const TILES = "cielo-teselas", MAX_TILES = 400, TILE_AGE = 7 * 864e5;
+const MAPS = ["https://tile.openstreetmap.org", "https://www.ign.es"];
+async function tile(request) {
+  const cache = await caches.open(TILES);
+  const hit = await cache.match(request.url);
+  if (hit && Date.now() - Number(hit.headers.get("x-saved")) < TILE_AGE) return hit;
+  try {
+    const response = await fetch(request);
+    if (response.ok) {
+      const headers = new Headers(response.headers);
+      headers.set("x-saved", String(Date.now()));
+      await cache.put(request.url, new Response(await response.clone().blob(), { headers }));
+      const keys = await cache.keys();
+      await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_TILES)).map((k) => cache.delete(k)));
+    }
+    return response;
+  } catch (error) {
+    if (hit) return hit;
+    throw error;
+  }
+}
 const FILES = ${JSON.stringify(files)};
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys()
-  .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+  .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== TILES).map((k) => caches.delete(k))))
   .then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
+  if (e.request.method === "GET" && MAPS.includes(url.origin)) return e.respondWith(tile(e.request));
   if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api")) return;
   if (e.request.mode === "navigate") return e.respondWith(fetch(e.request).catch(() => caches.match("/")));
   e.respondWith(caches.match(url.pathname).then((hit) => hit ?? fetch(e.request)));

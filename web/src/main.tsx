@@ -46,7 +46,7 @@ function App() {
   return (
     <>
       {/* La clave descarta la captura anterior al cambiar de sitio o de radio; la hoja queda fuera. */}
-      <Panel key={`${config.lat},${config.lon},${config.radius}`} config={config} prefs={prefs}
+      <Panel key={`${config.lat},${config.lon},${config.radius}`} config={config} prefs={prefs} onPrefs={setPrefs}
         onSettings={() => setSettings(true)} onLocation={changeLocation} onExitGallery={exitGallery} />
       {settings && (
         <SettingsSheet config={config} prefs={prefs} canInstall={install.available} onPrefs={setPrefs} onConfig={apply}

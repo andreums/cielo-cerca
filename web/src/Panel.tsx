@@ -1,14 +1,18 @@
-import { useCallback, useState } from "react";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { AircraftDetail } from "./components/AircraftDetail";
 import { AircraftHero } from "./components/AircraftHero";
 import { AppHeader } from "./components/AppHeader";
 import { FullscreenPanel } from "./components/FullscreenPanel";
 import { NearbyAircraftList } from "./components/NearbyAircraftList";
 import { EmptyState, ErrorState, LoadingState } from "./components/States";
-import type { Aircraft, Config } from "./lib";
+import { nameOf, titleOf, type Aircraft, type Config } from "./lib";
 import type { Prefs } from "./prefs";
+import { distance } from "./units";
 import { useFullscreen, useWakeLock } from "./useFullscreen";
 import { useNearby, type Status } from "./useNearby";
+
+// Leaflet y las teselas solo se piden si alguien abre el mapa.
+const MapView = lazy(() => import("./components/MapView"));
 
 const ANNOUNCE: Record<Status, string> = {
   loading: "Consultando el cielo",
@@ -18,9 +22,10 @@ const ANNOUNCE: Record<Status, string> = {
   error: "No se pudieron actualizar los aviones",
 };
 
-export function Panel({ config, prefs, onSettings, onLocation, onExitGallery }: {
+export function Panel({ config, prefs, onPrefs, onSettings, onLocation, onExitGallery }: {
   config: Config;
   prefs: Prefs;
+  onPrefs: (patch: Partial<Prefs>) => void;
   onSettings: () => void;
   onLocation: () => void;
   onExitGallery: () => void;
@@ -39,10 +44,26 @@ export function Panel({ config, prefs, onSettings, onLocation, onExitGallery }: 
   return (
     <FullscreenPanel mode={prefs.mode} onExit={exit}>
       <AppHeader config={config} status={status} updating={updating} capturedAt={capture?.data.captured_at ?? null}
-        fullscreen={fullscreen} gallery={gallery} onSettings={onSettings} onExitGallery={onExitGallery} />
+        fullscreen={fullscreen} gallery={gallery} onSettings={onSettings} onExitGallery={onExitGallery}
+        map={prefs.mode === "map"} onMap={() => onPrefs({ mode: prefs.mode === "map" ? "classic" : "map" })} />
       <p className="sr" role="status">{ANNOUNCE[status]}</p>
 
-      {featured ? (
+      {prefs.mode === "map" ? (
+        <div className="chart">
+          <Suspense fallback={<p className="caption">Cargando el mapa…</p>}>
+            <MapView config={config} planes={planes} featured={featured} prefs={prefs}
+              onLayer={(map) => onPrefs({ map })} onSelect={setSelected} />
+          </Suspense>
+          {featured ? (
+            <button className="chart-card" onClick={() => setSelected(featured)} aria-haspopup="dialog">
+              <span><strong>{titleOf(featured)}</strong>
+                <span>{[nameOf(featured), featured.route && prefs.routes && `${featured.route.origin.code} → ${featured.route.destination.code}`].filter(Boolean).join(" · ")}</span></span>
+              <span className="far">{distance(featured.distance_km, prefs.units).value}<small> {distance(featured.distance_km, prefs.units).unit}</small></span>
+            </button>
+          ) : status === "error" ? <button className="primary" onClick={retry}>Reintentar</button>
+            : <p className="caption">{status === "empty" ? "Sin aviones detectados" : "Consultando el cielo…"}</p>}
+        </div>
+      ) : featured ? (
         <div className={prefs.others ? "traffic" : "traffic alone"}>
           <AircraftHero key={featured.icao} plane={featured} prefs={prefs} />
           {!gallery && prefs.others && others.length > 0 && <NearbyAircraftList planes={others} prefs={prefs} onSelect={setSelected} />}

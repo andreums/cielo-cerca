@@ -99,7 +99,7 @@ export function Configure({ current, onDone, onCancel }: {
             <button onClick={() => { setFound(null); show("buscar"); }}>Buscar un lugar</button>
             <button onClick={() => show("coordenadas")}>Introducir coordenadas</button>
           </div>
-          <p className="note">Tu ubicación se guarda en este dispositivo. Se envía para buscar aviones y, redondeada a un kilómetro, a OpenStreetMap para poner el nombre del sitio.</p>
+          <p className="note">Tu ubicación se guarda en este dispositivo. Se envía para buscar aviones y, redondeada a un kilómetro, a OpenStreetMap para poner el nombre del sitio. Si abres el mapa, OpenStreetMap o el IGN sirven las imágenes de la zona.</p>
         </section>
       )}
 

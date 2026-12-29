@@ -119,6 +119,23 @@ main[data-mode="gallery"] { max-width: none; }
 [data-mode="gallery"] footer { text-align: center; }
 .panel[data-idle="true"] .actions:not(:focus-within) { opacity: 0; pointer-events: none; }
 
+/* Mapa */
+main[data-mode="map"] { height: 100dvh; max-width: none; gap: var(--s2); }
+.chart { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--s2); }
+.map { flex: 1; min-height: 14rem; border-radius: 12px; isolation: isolate; font: inherit; }
+.chart-card { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); text-align: left; background: var(--surface); border: 0; }
+.chart-card > span:first-child { display: grid; }
+.chart-card span span { color: var(--muted); font-size: 0.8125rem; font-weight: 400; }
+/* Las teselas son claras: trazos oscuros con borde blanco se ven también sobre la ortofoto. */
+.plane-marker { display: grid; place-items: center; }
+.plane-marker svg { width: 28px; height: 28px; fill: #152630; stroke: #fff; stroke-width: 1.4; paint-order: stroke; }
+.plane-marker.featured svg { width: 40px; height: 40px; fill: #d4380d; }
+.map path.range { stroke: #126550; stroke-width: 2; stroke-dasharray: 6 6; fill: none; }
+.map path.me { stroke: #fff; stroke-width: 3; fill: #1668dc; fill-opacity: 1; }
+.map .leaflet-control-attribution { font-size: 0.6875rem; }
+.map .leaflet-control-layers label { padding-block: var(--s2); color: #152630; }
+.map .leaflet-control a { color: #0b5394; }
+
 /* Estados */
 .message { flex: 1; display: grid; align-content: center; justify-items: center; text-align: center; gap: var(--s3); }
 .message > svg.lucide { width: 3rem; height: 3rem; color: var(--accent); stroke-width: 1.25; }
@@ -166,6 +183,11 @@ h3 { margin-bottom: var(--s2); }
 .layout.compact { grid-template-rows: 1fr 1fr 1fr; }
 .layout.gallery { grid-template-rows: 1fr; }
 .layout.gallery i:not(:first-child) { display: none; }
+.layout.map { grid-template-rows: 1fr; }
+.layout.map i:not(:first-child) { display: none; }
+.layout.map i { background: linear-gradient(135deg, transparent 45%, var(--bg) 45% 55%, transparent 55%) var(--muted); }
+.choices.mode { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 26rem) { .choices.mode { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .switch { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); min-height: 48px; cursor: pointer; }
 .switch input { appearance: none; width: 48px; height: 28px; border-radius: 14px; border: 1px solid var(--border); position: relative; flex: none; margin: 0; cursor: pointer; }
 .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--muted); transition: transform 0.15s; }

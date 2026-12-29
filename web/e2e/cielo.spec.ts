@@ -206,6 +206,38 @@ test("el texto pequeño se guarda y no encoge los botones", async ({ page }) => 
   expect((await page.getByRole("button", { name: "Configuración" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
 });
 
+test("mapa: sitúa los aviones, abre el detalle y recuerda la capa", async ({ page }) => {
+  await page.clock.install();
+  const state = await api(page);
+  state.aircraft = [plane("a1", 4.2, "IBE123", { lat: 40.45, lon: -3.66, track_deg: 90 }), plane("a2", 8, "RYR45", { lat: 40.38, lon: -3.75 })];
+  await inicio(page);
+  expect(state.tiles).toEqual([]); // sin abrir el mapa no se pide nada fuera
+  await page.getByRole("button", { name: "Ver mapa" }).click();
+  const markers = page.locator(".plane-marker");
+  await expect(markers).toHaveCount(2);
+  await expect(page.locator(".plane-marker.featured")).toHaveAttribute("aria-label", /IBE123 · 4,2 km/);
+  await expect(page.locator(".plane-marker.featured svg")).toHaveAttribute("style", /rotate\(90deg\)/);
+  expect(state.tiles[0]).toContain("tile.openstreetmap.org");
+  const before = await markers.first().boundingBox();
+  await page.getByRole("button", { name: /RYR45/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("dialog", { name: "Vuelo RYR45" })).toBeVisible();
+  await close(page);
+  await page.locator(".leaflet-control-layers").hover();
+  await page.getByText("Ortofoto PNOA").click();
+  await expect.poll(() => state.tiles.some((u) => u.includes("pnoa-ma"))).toBe(true);
+  state.aircraft = [plane("a1", 3, "IBE123", { lat: 40.44, lon: -3.69 })];
+  await page.clock.runFor(16_000);
+  await expect(markers).toHaveCount(1);
+  expect((await markers.first().boundingBox())!.x).not.toBe(before!.x);
+  state.tiles.length = 0;
+  await page.reload();
+  await expect(markers).toHaveCount(1);
+  expect(state.tiles.every((u) => u.includes("pnoa-ma"))).toBe(true);
+  await page.getByRole("button", { name: "Ver panel" }).click();
+  await expect(hero(page)).toContainText("IBE123");
+});
+
 test("modos y opciones de lista", async ({ page }) => {
   const state = await api(page);
   state.aircraft = Array.from({ length: 12 }, (_, i) => plane(`a${i}`, i + 1, `VLG${i}`, { route: TVF.route }));

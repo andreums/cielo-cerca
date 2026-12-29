@@ -219,7 +219,7 @@ def test_route_only_when_it_fits_the_position(call):
     provider.routes = routes_client({"AUA431": ("VIE", "VLC"), "RYR1ZH": ("FAO", "STN")}, calls)
     first, second, third = call(provider).json()["aircraft"]
     assert first["route"] == {"origin": {"code": "VIE", "city": "Vie"}, "destination": {"code": "VLC", "city": "Vlc"}}
-    assert second["route"] is None and third["route"] is None and "lat" not in first
+    assert second["route"] is None and third["route"] is None and first["lat"] == LAT + 0.02
     call(provider)
     assert sorted(calls) == ["/v0/callsign/AUA431", "/v0/callsign/RYR1ZH"]
 

@@ -15,7 +15,7 @@ from .adapter import distance_km
 
 BASE_URL = "https://api.adsbdb.com/v0"
 MAX_KEYS = 500
-KNOWN_S, ERROR_S = 3600, 300
+KNOWN_S, ERROR_S = 6 * 3600, 300
 AIRLINE_CALLSIGN = re.compile(r"[A-Z]{3}\d[A-Z0-9]*")
 log = logging.getLogger("cielo")
 

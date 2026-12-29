@@ -24,6 +24,9 @@ test("la política de contenido no bloquea nada de la aplicación", async ({ pag
   await pick(page, "Gallery");
   await close(page);
   await page.getByRole("button", { name: "Pantalla completa" }).click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Ver mapa" }).click();
+  await expect(page.locator(".plane-marker").first()).toBeVisible();
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   state.aircraft = [];
   await context.setOffline(true);
@@ -38,4 +41,15 @@ test("lo que no existe es un 404", async ({ request }) => {
   for (const path of ["/.env", "/.git/config", "/wp-login.php", "/assets/nada.js"]) expect((await request.get(path)).status(), path).toBe(404);
   for (const path of ["/", "/panel", "/configurar"]) expect((await request.get(path)).status(), path).toBe(200);
   expect((await request.post("/")).status()).toBe(405);
+});
+
+test("las teselas vistas quedan guardadas en el dispositivo", async ({ page }) => {
+  // Contra los servicios reales: el service worker es quien las pide.
+  await page.addInitScript(() => localStorage.setItem("cielo:config", '{"lat":40.42,"lon":-3.7,"radius":10,"label":"Madrid"}'));
+  await page.goto("/panel");
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await page.getByRole("button", { name: "Ver mapa" }).click();
+  await expect.poll(() => page.evaluate(async () => (await (await caches.open("cielo-teselas")).keys()).length), { timeout: 20_000 }).toBeGreaterThan(0);
+  await expect(page.locator(".leaflet-tile-loaded").first()).toBeVisible();
 });

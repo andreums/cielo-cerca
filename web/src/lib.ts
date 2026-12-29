@@ -15,6 +15,8 @@ export interface Aircraft {
   model_name?: string | null;
   category?: string | null;
   airline?: string | null;
+  lat: number;
+  lon: number;
   distance_km: number;
   bearing_deg?: number | null;
   track_deg?: number | null;

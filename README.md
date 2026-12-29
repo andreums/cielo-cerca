@@ -18,6 +18,7 @@ El avión en vuelo más cercano a una ubicación, en el móvil o en una tablet j
 - Tres modos (Classic, Compact y Gallery), cinco temas más «según el sistema», unidades métricas o aeronáuticas y
   cuatro tamaños de texto.
 - Pide tu ubicación al entrar, o puedes buscar un municipio o escribir coordenadas. Radio de 5 a 50 millas náuticas.
+- Mapa con OpenStreetMap, mapa del IGN u ortofoto PNOA y los aviones situados según su rumbo.
 - Se instala como PWA. Sin cuentas ni historial: la ubicación y los ajustes se quedan en el dispositivo.
 
 «Más cercano» significa distancia horizontal: la aplicación no indica que un avión pase por encima.

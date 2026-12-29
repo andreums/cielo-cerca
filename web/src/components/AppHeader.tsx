@@ -1,16 +1,18 @@
-import { Maximize, Minimize, Minimize2, Settings } from "lucide-react";
+import { List, Map as MapIcon, Maximize, Minimize, Minimize2, Settings } from "lucide-react";
 import { placeName, type Config } from "../lib";
 import type { useFullscreen } from "../useFullscreen";
 import type { Status } from "../useNearby";
 import { ConnectionStatus } from "./ConnectionStatus";
 
-export function AppHeader({ config, status, updating, capturedAt, fullscreen, gallery, onSettings, onExitGallery }: {
+export function AppHeader({ config, status, updating, capturedAt, fullscreen, gallery, map, onMap, onSettings, onExitGallery }: {
   config: Config;
   status: Status;
   updating: boolean;
   capturedAt: string | null;
   fullscreen: ReturnType<typeof useFullscreen>;
   gallery: boolean;
+  map: boolean;
+  onMap: () => void;
   onSettings: () => void;
   onExitGallery: () => void;
 }) {
@@ -24,6 +26,11 @@ export function AppHeader({ config, status, updating, capturedAt, fullscreen, ga
         <ConnectionStatus status={status} updating={updating} capturedAt={capturedAt} />
       </div>
       <div className="actions">
+        {!gallery && (
+          <button className="icon" onClick={onMap} aria-label={map ? "Ver panel" : "Ver mapa"}>
+            {map ? <List /> : <MapIcon />}
+          </button>
+        )}
         {gallery && <button className="icon" onClick={onExitGallery} aria-label="Salir de Gallery"><Minimize2 /></button>}
         {fullscreen.supported && (
           <button className="icon" onClick={fullscreen.toggle}
