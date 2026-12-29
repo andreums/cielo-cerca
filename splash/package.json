@@ -1,0 +1,7 @@
+{
+  "name": "cielo-cerca-splash",
+  "private": true,
+  "description": "Animación de arranque. Aparte de la app: no forma parte de su compilación.",
+  "scripts": { "preview": "remotion studio src/index.jsx", "build": "sh build.sh" },
+  "dependencies": { "@remotion/cli": "4.0.552", "react": "19.3.1", "react-dom": "19.3.1", "remotion": "4.0.552" }
+}
