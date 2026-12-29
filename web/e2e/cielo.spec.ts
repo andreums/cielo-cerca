@@ -193,6 +193,19 @@ test("contraste de los tokens en los cinco temas", async ({ page }) => {
   expect(failures).toEqual([]);
 });
 
+test("el texto pequeño se guarda y no encoge los botones", async ({ page }) => {
+  await api(page);
+  await inicio(page);
+  const size = () => hero(page).locator("h1").evaluate((e) => parseFloat(getComputedStyle(e).fontSize));
+  const normal = await size();
+  await settings(page);
+  await pick(page, "Pequeño");
+  await close(page);
+  await page.reload();
+  expect(await size()).toBeLessThan(normal);
+  expect((await page.getByRole("button", { name: "Configuración" }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
 test("modos y opciones de lista", async ({ page }) => {
   const state = await api(page);
   state.aircraft = Array.from({ length: 12 }, (_, i) => plane(`a${i}`, i + 1, `VLG${i}`, { route: TVF.route }));

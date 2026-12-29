@@ -11,6 +11,7 @@
 :root { --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 40px; --zoom: 1;
   --mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
   font-family: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.4; font-size: calc(100% * var(--zoom)); }
+:root[data-text="small"] { --zoom: 0.85; }
 :root[data-text="large"] { --zoom: 1.15; }
 :root[data-text="xlarge"] { --zoom: 1.3; }
 html { background: var(--bg); color: var(--text); }

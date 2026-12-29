@@ -25,7 +25,7 @@ Auditoría de la interfaz anterior:
 
 ### Tokens
 
-`--bg`, `--surface`, `--text`, `--muted`, `--line` (separadores decorativos), `--border` (controles, 3:1), `--accent`, `--on-accent`, `--alert`, `--sil`. El foco usa `--accent`. Escala de espaciado 4/8/12/16/24/40. `--zoom` multiplica el tamaño de texto (1, 1,15, 1,3), incluidos los tamaños relativos al ancho.
+`--bg`, `--surface`, `--text`, `--muted`, `--line` (separadores decorativos), `--border` (controles, 3:1), `--accent`, `--on-accent`, `--alert`, `--sil`. El foco usa `--accent`. Escala de espaciado 4/8/12/16/24/40. `--zoom` multiplica el tamaño de texto (0,85, 1, 1,15, 1,3), incluidos los tamaños relativos al ancho.
 
 | Tema | Fondo | Superficie | Texto | Acento | Alerta |
 |---|---|---|---|---|---|

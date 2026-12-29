@@ -6,7 +6,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import geocode
+from app import geocode, limit, main
 from app.adapter import NM_KM, bearing_deg, distance_km, eligible, parse
 from app.main import app
 from app.routes import Routes, plausible
@@ -40,6 +40,11 @@ class Provider:
     def source(self, provider="adsblol"):
         client = httpx.AsyncClient(base_url="https://provider.test", transport=httpx.MockTransport(self.handler))
         return Source(client, 15, PROVIDERS[provider], clock=lambda: NOW + self.elapsed, monotonic=lambda: self.elapsed)
+
+
+@pytest.fixture(autouse=True)
+def fresh_limit(monkeypatch):
+    monkeypatch.setattr(main, "limiter", limit.Limiter())
 
 
 @pytest.fixture
@@ -292,3 +297,40 @@ def test_search_results_and_failure():
 
 def test_wide_radius_is_accepted(call):
     assert call(Provider(), radius_nm=50).status_code == 200
+
+
+def test_limit_is_per_client_and_refills():
+    now = [0.0]
+    limiter = limit.Limiter({"aircraft": 2}, monotonic=lambda: now[0])
+    assert [limiter.wait_s("aircraft", "203.0.113.5") for _ in range(2)] == [0, 0]
+    assert limiter.wait_s("aircraft", "203.0.113.5") > 0
+    assert limiter.wait_s("aircraft", "203.0.113.6") == 0
+    now[0] = 31.0
+    assert limiter.wait_s("aircraft", "203.0.113.5") == 0
+    assert limit.client_key("2001:db8::1") == limit.client_key("2001:db8::ffff")
+
+
+def test_too_many_requests_answer(call, monkeypatch):
+    monkeypatch.setattr(main, "limiter", limit.Limiter({"aircraft": 1, "place": 1}))
+    provider = Provider()
+    assert call(provider).status_code == 200
+    blocked = call(provider)
+    assert blocked.status_code == 429 and int(blocked.headers["retry-after"]) > 0
+    assert blocked.headers["cache-control"] == "no-store"
+
+
+def test_geocoder_pauses_after_being_blocked():
+    now, calls = [0.0], []
+
+    def handler(request):
+        calls.append(1)
+        return httpx.Response(429)
+
+    async def run():
+        maps = geocoder(handler, clock=lambda: now[0])
+        for text in ("uno", "dos"):
+            with pytest.raises(geocode.GeocodeError):
+                await maps.search(text)
+
+    asyncio.run(run())
+    assert len(calls) == 1

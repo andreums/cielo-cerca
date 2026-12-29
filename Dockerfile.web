@@ -15,7 +15,7 @@ RUN npm install --no-save --no-fund --no-audit @resvg/resvg-js@2.6.2
 COPY tools/logos.mjs .
 RUN node logos.mjs /symbols /logos
 
-FROM caddy:2.8.4-alpine
+FROM caddy:2.11.9-alpine
 COPY Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /web/dist /srv
 COPY --from=logos /logos /srv/logos

@@ -16,7 +16,7 @@ El avión en vuelo más cercano a una ubicación, en el móvil o en una tablet j
 - Enseña la **ruta probable** (origen y destino) cuando se puede deducir del indicativo.
 - Lista otros aviones cercanos; al tocar uno se abre su ficha sin cambiar el destacado.
 - Tres modos (Classic, Compact y Gallery), cinco temas más «según el sistema», unidades métricas o aeronáuticas y
-  tres tamaños de texto.
+  cuatro tamaños de texto.
 - Pide tu ubicación al entrar, o puedes buscar un municipio o escribir coordenadas. Radio de 5 a 50 millas náuticas.
 - Se instala como PWA. Sin cuentas ni historial: la ubicación y los ajustes se quedan en el dispositivo.
 
@@ -64,6 +64,7 @@ permite uso personal y no comercial.
 - [Arquitectura](docs/arquitectura.md)
 - [API](docs/api.md)
 - [Fuentes de datos y licencias](docs/fuentes-y-licencias.md)
+- [Seguridad](docs/seguridad.md)
 - [Cómo contribuir](CONTRIBUTING.md) · [Cambios](CHANGELOG.md)
 - Especificaciones en [`openspec/`](openspec/) y el [planteamiento inicial](docs/mvp.md)
 

@@ -1,4 +1,11 @@
 {
+	# Solo se cree el X-Forwarded-For de un proxy propio (red local o Docker), y el último que no lo sea.
+	servers {
+		trusted_proxies static private_ranges
+		trusted_proxies_strict
+	}
+	admin off
+
 	# Los errores de proxy registran la URL: se quitan las coordenadas.
 	log default {
 		format filter {
@@ -17,8 +24,23 @@
 # Con un dominio en SITE_ADDRESS, Caddy pide el certificado y sirve HTTPS.
 {$SITE_ADDRESS::80} {
 	encode gzip
+	header {
+		# Todo sale del propio sitio: sin scripts, estilos ni conexiones de terceros.
+		Content-Security-Policy "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "geolocation=(self), fullscreen=(self), screen-wake-lock=(self), camera=(), microphone=(), payment=(), usb=()"
+		Cross-Origin-Opener-Policy "same-origin"
+		Cross-Origin-Resource-Policy "same-origin"
+	}
+	request_body {
+		max_size 1KB
+	}
 	handle /api/* {
-		reverse_proxy api:8000
+		reverse_proxy api:8000 {
+			header_up X-Client-IP {client_ip}
+		}
 	}
 	handle {
 		root * /srv
@@ -35,9 +57,15 @@
 			header @built Cache-Control "public, max-age=31536000, immutable"
 			file_server
 		}
+		# La aplicación solo tiene estas tres pantallas; lo demás que no exista es un 404.
+		@app path / /panel /configurar
+		handle @app {
+			header Cache-Control no-cache
+			rewrite * /index.html
+			file_server
+		}
 		handle {
 			header Cache-Control no-cache
-			try_files {path} /index.html
 			file_server
 		}
 	}

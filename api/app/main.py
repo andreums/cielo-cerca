@@ -10,7 +10,7 @@ from fastapi import FastAPI, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from . import geocode, routes as routing
+from . import geocode, limit, routes as routing
 from .adapter import eligible
 from .source import PROVIDERS, ProviderError, Source
 
@@ -88,9 +88,19 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Cielo cerca", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
 
+limiter = limit.Limiter()
+
+
 @app.middleware("http")
-async def no_store(request: Request, call_next):
-    response = await call_next(request)
+async def limit_and_no_store(request: Request, call_next):
+    # X-Client-IP lo pone Caddy y sobrescribe lo que mande el navegador; la API no está publicada.
+    address = request.headers.get("x-client-ip") or (request.client.host if request.client else "")
+    group = "place" if request.url.path.startswith("/api/place") else "aircraft"
+    wait = limiter.wait_s(group, address)
+    if wait:
+        response = JSONResponse({"error": "too_many_requests"}, status_code=429, headers={"Retry-After": str(wait)})
+    else:
+        response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     return response
 

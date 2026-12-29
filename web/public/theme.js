@@ -8,7 +8,7 @@
     const theme = prefs.theme in BACKGROUND ? prefs.theme : light.matches ? "daylight" : "midnight";
     const root = document.documentElement;
     root.dataset.theme = theme;
-    root.dataset.text = ["large", "xlarge"].includes(prefs.text) ? prefs.text : "normal";
+    root.dataset.text = ["small", "large", "xlarge"].includes(prefs.text) ? prefs.text : "normal";
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", BACKGROUND[theme]);
   }
   apply();

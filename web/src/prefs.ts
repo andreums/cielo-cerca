@@ -6,7 +6,7 @@ export const THEMES = [
   ["green", "Aviation Green"], ["amber", "Amber Night"], ["airport", "Airport"],
 ] as const;
 export const MODES = [["classic", "Classic"], ["compact", "Compact"], ["gallery", "Gallery"]] as const;
-export const TEXT_SIZES = [["normal", "Normal"], ["large", "Grande"], ["xlarge", "Muy grande"]] as const;
+export const TEXT_SIZES = [["small", "Pequeño"], ["normal", "Normal"], ["large", "Grande"], ["xlarge", "Muy grande"]] as const;
 
 export interface Prefs {
   theme: (typeof THEMES)[number][0];

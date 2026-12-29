@@ -15,6 +15,7 @@ BASE_URL = "https://nominatim.openstreetmap.org"
 USER_AGENT = "cielo-cerca/1.1"
 MAX_KEYS = 500
 SPACING_S = 1.05
+ERROR_WAIT_S, BLOCKED_WAIT_S = 30, 300
 # De lo más concreto a lo más general: el nombre que diría quien vive allí.
 PLACE_KEYS = ("village", "town", "city", "municipality", "suburb", "county")
 log = logging.getLogger("cielo")
@@ -55,7 +56,11 @@ class Geocoder:
             value = read(response.json())
         except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as error:
             # Sin el texto de la excepción: lleva la ubicación o la búsqueda en la URL.
-            log.warning("Fallo de Nominatim: %s", type(error).__name__)
+            status = getattr(getattr(error, "response", None), "status_code", None)
+            log.warning("Fallo de Nominatim: %s %s", type(error).__name__, status or "")
+            # Insistir tras un fallo o un bloqueo solo lo alarga.
+            pause = BLOCKED_WAIT_S if status in (403, 429) else ERROR_WAIT_S
+            self._free_at = max(self._free_at, self.monotonic() + pause)
             raise GeocodeError from None
         self._cache[key] = value
         while len(self._cache) > MAX_KEYS:
